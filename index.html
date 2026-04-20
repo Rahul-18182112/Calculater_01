@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Style Calculator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="calculator-body">
+        <div class="history-container" id="history-box">
+            <ul id="history-list"></ul>
+        </div>
+
+        <div class="display">
+            <input type="text" id="screen" placeholder="0" readonly>
+        </div>
+
+        <div class="button-grid">
+            <button onclick="clearAll()" class="btn-ac">AC</button>
+            <button onclick="append('(')" class="btn-op-top">( )</button>
+            <button onclick="append('%')" class="btn-op-top">%</button>
+            <button onclick="append('/')" class="btn-op-top">÷</button><br>
+            
+            <button onclick="append('7')" class="btn-num">7</button>
+            <button onclick="append('8')" class="btn-num">8</button>
+            <button onclick="append('9')" class="btn-num">9</button>
+            <button onclick="append('*')" class="btn-op-right">×</button><br>
+            
+            <button onclick="append('4')" class="btn-num">4</button>
+            <button onclick="append('5')" class="btn-num">5</button>
+            <button onclick="append('6')" class="btn-num">6</button>
+            <button onclick="append('-')" class="btn-op-right">−</button><br>
+
+            <button onclick="append('1')" class="btn-num">1</button>
+            <button onclick="append('2')" class="btn-num">2</button>
+            <button onclick="append('3')" class="btn-num">3</button>
+            <button onclick="append('+')" class="btn-op-right">+</button><br>
+            
+            <button onclick="append('0')" class="btn-num">0</button>
+            <button onclick="append('.')" class="btn-num">.</button>
+            <button onclick="backspace()" class="btn-num">⌫</button>
+            <button onclick="solve()" class="btn-equal">=</button>
+        </div><br>
+    </div>
+
+    <script>
+        let screen = document.getElementById('screen');
+        let historyList = document.getElementById('history-list');
+
+        function append(value) {
+            // 10 digit limit check
+            if (screen.value.length >= 10 && !isNaN(value)) return;
+            
+            if (screen.value === "0" || screen.value === "Error") {
+                screen.value = value;
+            } else {
+                screen.value += value;
+            }
+        }
+
+        function clearAll() {
+            screen.value = "";
+        }
+
+        function backspace() {
+            screen.value = screen.value.slice(0, -1);
+        }
+
+        function solve() {
+            try {
+                let expression = screen.value;
+                let result = eval(expression);
+
+                // Floating point result limit (4 decimals)
+                if (!Number.isInteger(result)) {
+                    result = parseFloat(result.toFixed(4));
+                }
+
+                // Add to history list
+                let item = document.createElement('li');
+                item.innerHTML = `${expression} = <strong>${result}</strong>`;
+                historyList.prepend(item);
+
+                screen.value = result;
+            } catch (e) {
+                screen.value = "Error";
+            }
+        }
+    </script>
+</body>
+</html>
